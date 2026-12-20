@@ -1,0 +1,58 @@
+# Dolibarr language file - en_US - partial returns
+# Copyright (C) 2024 by 01 Consulting <contact@01consulting.eu>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic
+#
+
+ModulePartialreturnsName = Partial returns
+ModulePartialreturnsDesc = This module allows managing partial returns (credit notes with adjustable quantities) and refunds in TakePOS..
+
+#
+# Admin page
+#
+PartialreturnsSetup = Partialreturns setup
+Settings = Settings
+PartialreturnsSetupPage = Partialreturns setup page
+NewSection=New section
+PARTIALRETURNS_MYPARAM1 = My param 1
+PARTIALRETURNS_MYPARAM1Tooltip = My param 1 tooltip
+PARTIALRETURNS_MYPARAM2=My param 2
+PARTIALRETURNS_MYPARAM2Tooltip=My param 2 tooltip
+
+
+#
+# About page
+#
+About = About
+PartialreturnsAbout = About Partialreturns
+PartialreturnsAboutPage = Partialreturns about page
+
+#
+# Sample page
+#
+PartialreturnsArea = Home Partialreturns
+MyPageName = My page name
+
+#
+# Sample widget
+#
+MyWidget = My widget
+MyWidgetDescription = My widget description
+
+Partialreturns=Partial returns
+Refund = Refund
+RemainToRefund = Remain to refund

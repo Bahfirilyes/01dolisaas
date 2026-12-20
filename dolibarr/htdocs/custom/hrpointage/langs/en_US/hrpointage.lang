@@ -1,0 +1,42 @@
+# Translation file
+
+#
+# Generic
+#
+
+# Module label 'ModuleHRPointageName'
+ModuleHRPointageName = HRPointage
+# Module description 'ModuleHRPointageDesc'
+ModuleHRPointageDesc = HRPointage description
+
+#
+# Admin page
+#
+HRPointageSetup = HRPointage setup
+Settings = Settings
+HRPointageSetupPage = HRPointage setup page
+NewSection=New section
+HRPOINTAGE_MYPARAM1 = My param 1
+HRPOINTAGE_MYPARAM1Tooltip = My param 1 tooltip
+HRPOINTAGE_MYPARAM2=My param 2
+HRPOINTAGE_MYPARAM2Tooltip=My param 2 tooltip
+
+
+#
+# About page
+#
+About = About
+HRPointageAbout = About HRPointage
+HRPointageAboutPage = HRPointage about page
+
+#
+# Sample page
+#
+HRPointageArea = Home HRPointage
+MyPageName = My page name
+
+#
+# Sample widget
+#
+MyWidget = My widget
+MyWidgetDescription = My widget description

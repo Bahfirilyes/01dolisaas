@@ -1,0 +1,164 @@
+/* ===== 01Resto - TakePOS theme "Modern clean" =====
+ * Light touch-POS look: light grey background, white cards, grey keypad, a single purple accent.
+ * Included by takepostheme.css.php when ZEROONERESTO_TAKEPOS_THEME = modern.
+ * Every rule targets TakePOS-only elements ("actionbutton" exists in the back office too, so it is scoped
+ * to body.bodytakepos); "html body" prefixes and !important win over TakePOS's own "colorful" theme.
+ */
+:root {
+	--resto-accent: #714b67;
+	--resto-accent-dark: #5a3b52;
+	--resto-accent-soft: #f3edf2;
+	--resto-bg: #f1f2f4;
+	--resto-card: #ffffff;
+	--resto-line: #dfe1e5;
+	--resto-text: #374151;
+	--resto-muted: #6b7280;
+	--resto-danger: #c0392b;
+}
+
+/* Page */
+html body.bodytakepos, html body.bodytakepos .container {
+	background: var(--resto-bg) !important;
+	color: var(--resto-text);
+}
+
+/* Top bar: white with a thin border */
+html body.bodytakepos .header, html body.bodytakepos .topnav {
+	background: var(--resto-card) !important;
+	border-bottom: 1px solid var(--resto-line) !important;
+	box-shadow: none !important;
+}
+html body.bodytakepos .topnav a, html body.bodytakepos .topnav .login_block_other a, html body.bodytakepos .topnav span,
+html body.bodytakepos .topnav .fa, html body.bodytakepos .topnav .fas, html body.bodytakepos .topnav .far {
+	color: var(--resto-text) !important;
+}
+html body.bodytakepos .topnav input[type="text"] {
+	background: var(--resto-bg) !important;
+	color: var(--resto-text) !important;
+	border: 1px solid var(--resto-line) !important;
+	border-radius: 20px !important;
+}
+
+/* Ticket */
+html body.bodytakepos .div1 {
+	background: var(--resto-card) !important;
+	border: 1px solid var(--resto-line) !important;
+	border-radius: 8px !important;
+	box-shadow: none !important;
+}
+html body.bodytakepos .div1 table.postablelines, html body.bodytakepos .div1 table.postablelines tr, html body.bodytakepos .div1 table.postablelines td {
+	background: transparent !important;
+	color: var(--resto-text) !important;
+}
+html body.bodytakepos .div1 table.postablelines tr.liste_titre td, html body.bodytakepos .div1 table.postablelines tr.liste_titre th {
+	background: var(--resto-card) !important;
+	color: var(--resto-muted) !important;
+	border-bottom: 1px solid var(--resto-line) !important;
+}
+html body.bodytakepos tr.selected, html body.bodytakepos tr.selected td {
+	background-color: var(--resto-accent-soft) !important;
+	color: var(--resto-text) !important;
+}
+html body.bodytakepos tr.selected td:first-child {
+	box-shadow: inset 4px 0 0 var(--resto-accent);
+}
+/* Lines already sent to the kitchen (TakePOS adds class "order"): green text + green left bar */
+html body.bodytakepos .div1 table.postablelines tr.order td {
+	color: #15803d !important;
+}
+html body.bodytakepos .div1 table.postablelines tr.order td:first-child {
+	box-shadow: inset 4px 0 0 #16a34a;
+}
+
+/* Keypad: white keys, grey function keys */
+html body button.calcbutton, html body button.calcbutton2, html body button.calcbutton3, html body.bodytakepos button.actionbutton {
+	border-radius: 6px !important;
+	border: 1px solid var(--resto-line) !important;
+	box-shadow: none !important;
+	transition: background-color .1s, border-color .1s;
+}
+html body button.calcbutton {
+	background: var(--resto-card) !important;
+	color: var(--resto-text) !important;
+	font-size: 20pt !important; /* .div2 has font-size: 0, so em units would collapse to 0 */
+}
+html body button.calcbutton.poscolorblue, html body button.calcbutton2 {
+	background: #f7f7f8 !important;
+	color: var(--resto-text) !important;
+}
+html body button.calcbutton2.poscolordelete, html body button.poscolordelete {
+	background: #fdf0ee !important;
+	color: var(--resto-danger) !important;
+	border-color: #f3c7c1 !important;
+}
+html body button.poscolordelete .fa-trash, html body.bodytakepos .fa-trash {
+	color: var(--resto-danger) !important;
+}
+html body button.calcbutton:hover, html body button.calcbutton2:hover {
+	background: var(--resto-accent-soft) !important;
+	border-color: var(--resto-accent) !important;
+}
+
+/* Action buttons: white, accent icons; payment buttons in plain accent */
+html body.bodytakepos button.actionbutton {
+	background: var(--resto-card) !important;
+	color: var(--resto-text) !important;
+}
+html body.bodytakepos button.actionbutton .fa, html body.bodytakepos button.actionbutton .fas, html body.bodytakepos button.actionbutton .far {
+	color: var(--resto-accent) !important;
+}
+html body.bodytakepos button.actionbutton .opacitymedium {
+	color: var(--resto-muted) !important;
+}
+html body.bodytakepos button.actionbutton:hover {
+	border-color: var(--resto-accent) !important;
+}
+html body.bodytakepos button.actionbutton[onclick^="DirectPayment"], html body.bodytakepos button.actionbutton[onclick^="CloseBill"] {
+	background: var(--resto-accent) !important;
+	border-color: var(--resto-accent) !important;
+	color: #fff !important;
+	font-weight: 600;
+}
+html body.bodytakepos button.actionbutton[onclick^="DirectPayment"] .far, html body.bodytakepos button.actionbutton[onclick^="DirectPayment"] .opacitymedium,
+html body.bodytakepos button.actionbutton[onclick^="CloseBill"] .far {
+	color: #fff !important;
+}
+html body.bodytakepos button.actionbutton[onclick^="DirectPayment"]:hover {
+	background: var(--resto-accent-dark) !important;
+}
+
+/* Categories and products: white cards */
+html body.bodytakepos div.wrapper, html body.bodytakepos div.wrapper2 {
+	background: var(--resto-card) !important;
+	border: 1px solid var(--resto-line) !important;
+	border-radius: 8px !important;
+	box-shadow: none !important;
+	transition: box-shadow .15s, border-color .15s;
+}
+html body.bodytakepos div.wrapper {
+	border-top: 3px solid var(--resto-accent) !important;
+}
+html body.bodytakepos div.wrapper:hover, html body.bodytakepos div.wrapper2:hover {
+	border-color: var(--resto-accent) !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .08) !important;
+}
+html body.bodytakepos div.description, html body.bodytakepos div.description_content {
+	color: var(--resto-text) !important;
+	font-weight: 600;
+}
+html body.bodytakepos div.catwatermark {
+	background: var(--resto-accent) !important;
+	color: #fff !important;
+	border-radius: 4px !important;
+}
+html body.bodytakepos .div4, html body.bodytakepos .div5 {
+	background: transparent !important;
+}
+
+/* Empty slots (TakePOS adds "divempty"): no card, no accent, no hover */
+html body.bodytakepos div.wrapper.divempty, html body.bodytakepos div.wrapper2.divempty {
+	background: transparent !important;
+	border: 1px dashed var(--resto-line) !important;
+	box-shadow: none !important;
+	cursor: default;
+}

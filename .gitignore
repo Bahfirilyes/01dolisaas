@@ -26,5 +26,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Code Dolibarr partagé (copie de l'instance modèle, ~290 Mo) : voir README
-/dolibarr/
+# Code Dolibarr partagé : versionné, sauf la conf générée par `php artisan dolisaas:code`
+/dolibarr/htdocs/conf/conf.php
+/dolibarr/htdocs/documents/

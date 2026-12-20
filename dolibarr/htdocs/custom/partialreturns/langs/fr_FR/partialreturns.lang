@@ -1,0 +1,60 @@
+RemainToRefund = Reste a rembourser
+# Fichier de langue Dolibarr - fr_FR - retours partiels
+# Copyright (C) 2024 par 01 Consulting <contact@01consulting.eu>
+#
+# Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
+# selon les termes de la licence publique générale GNU telle que publiée par
+# la Free Software Foundation, soit la version 3 de la licence, soit
+# (à votre choix) toute version ultérieure.
+#
+# Ce programme est distribué dans l'espoir qu'il sera utile,
+# mais SANS AUCUNE GARANTIE ; sans même la garantie implicite de
+# COMMERCIALISATION ou D'ADÉQUATION À UN USAGE PARTICULIER. Voir la
+# licence publique générale GNU pour plus de détails.
+#
+# Vous devriez avoir reçu une copie de la licence publique générale GNU
+# avec ce programme. Sinon, consultez <https://www.gnu.org/licenses/>.
+
+#
+# Générique
+#
+
+# Étiquette du module 'ModulePartialreturnsName'
+ModulePartialreturnsName = Retours partiels
+# Description du module 'ModulePartialreturnsDesc'
+ModulePartialreturnsDesc = Ce module permet de gérer les retours partiels (avoirs avec quantités ajustables) et les remboursements dans TakePOS.
+
+#
+# Page d'administration
+#
+PartialreturnsSetup = Configuration des retours partiels
+Settings = Paramètres
+PartialreturnsSetupPage = Page de configuration des retours partiels
+NewSection=Nouvelle section
+PARTIALRETURNS_MYPARAM1 = Mon paramètre 1
+PARTIALRETURNS_MYPARAM1Tooltip = Info-bulle de mon paramètre 1
+PARTIALRETURNS_MYPARAM2=Mon paramètre 2
+PARTIALRETURNS_MYPARAM2Tooltip=Info-bulle de mon paramètre 2
+
+#
+# Page À propos
+#
+À propos = À propos
+PartialreturnsAbout = À propos de Partialreturns
+PartialreturnsAboutPage = Page d'accueil de Partialreturns
+
+#
+# Exemple de page
+#
+PartialreturnsArea = Accueil Partialreturns
+MyPageName = Nom de ma page
+
+#
+# Exemple de widget
+#
+MyWidget = Mon widget
+MyWidgetDescription = Description de mon widget
+
+Partialreturns=Retours partiels
+Refund = Remboursement
+RemainToRefund = Reste à rembourrser

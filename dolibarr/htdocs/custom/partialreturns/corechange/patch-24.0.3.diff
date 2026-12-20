@@ -1,0 +1,50 @@
+diff --git a/htdocs/takepos/invoice.php b/htdocs/takepos/invoice.php
+index 24e07f7f..444744d4 100644
+--- a/htdocs/takepos/invoice.php
++++ b/htdocs/takepos/invoice.php
+@@ -1767,8 +1767,13 @@ function showPrintResultPopup(message, duration) {
+ 
+ 
+ // Call url to generate a credit note (with same lines) from existing invoice
++var creditNoteParams = "";	// partialreturns hook: extra url parameters (quantities to return)
+ function CreditNote() {
+-	$("#poslines").load("<?php print DOL_URL_ROOT; ?>/takepos/invoice.php?action=creditnote&token=<?php echo newToken() ?>&invoiceid="+placeid, function() {	});
++	<?php
++	$parameters = array();
++	$reshook = $hookmanager->executeHooks('paramsForCreditNote', $parameters, $invoice, $action);
++	?>
++	$("#poslines").load("<?php print DOL_URL_ROOT; ?>/takepos/invoice.php?action=creditnote&token=<?php echo newToken() ?>&invoiceid="+placeid+creditNoteParams, function() {	});
+ 	return true;
+ }
+ 
+@@ -2337,7 +2342,10 @@ if ($placeid > 0) {
+ 				// nowraponall keeps the qty and its '(stock)' block on one line: on narrow layouts
+ 				// the native display otherwise wraps over three lines inside the qty column.
+ 				$htmlforlines .= '<td class="right nowraponall">';
+-				$htmlforlines .= $line->qty;
++				// partialreturns hook: a module may replace the quantity (e.g. a selector of quantities to return)
++				$parameters = array('line' => $line);
++				$reshook = $hookmanager->executeHooks('printTakePosInvoiceLineQty', $parameters, $invoice, $action);
++				$htmlforlines .= ($reshook > 0 ? $hookmanager->resPrint : $line->qty);
+ 				if (isModEnabled('stock') && $user->hasRight('stock', 'mouvement', 'lire')) {
+ 					$constantforkey = 'CASHDESK_ID_WAREHOUSE'.$_SESSION["takeposterminal"];
+ 					if (getDolGlobalString($constantforkey) && $line->fk_product > 0 && !getDolGlobalString('TAKEPOS_HIDE_STOCK_ON_LINE')) {
+diff --git a/htdocs/takepos/pay.php b/htdocs/takepos/pay.php
+index b76ef30e..521308f8 100644
+--- a/htdocs/takepos/pay.php
++++ b/htdocs/takepos/pay.php
+@@ -68,6 +68,14 @@ if (!$user->hasRight('takepos', 'run')) {
+ 	accessforbidden();
+ }
+ 
++// partialreturns hook: a module may render its own complete payment page (e.g. refund of a credit note)
++$parameters = array('invoiceid' => $invoiceid);
++$hookobject = null;
++$reshook = $hookmanager->executeHooks('payActions', $parameters, $hookobject, $action);
++if ($reshook > 0) {
++	exit;
++}
++
+ 
+ /*
+  * View

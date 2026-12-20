@@ -1,0 +1,5 @@
+.tpe-columns { display:flex; gap:24px; flex-wrap:wrap; margin-top:24px; }
+.tpe-columns > div:first-child { max-height:650px; overflow:auto; min-width:220px; }
+.tpe-paper { width:576px; max-width:100%; box-sizing:border-box; background:#fff; color:#000; padding:16px; font-family:monospace; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 2px 8px #0002; }
+.tpe-cut { border:0; border-top:1px dashed #555; margin:16px 0; }
+.tpe-hex { max-width:640px; white-space:pre-wrap; overflow-wrap:anywhere; }

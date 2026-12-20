@@ -30,8 +30,8 @@ Après l'échéance, l'instance reste accessible `grace_days` jours (3 par défa
    ```
 
    Renseigner `DB_*` et `DOLISAAS_DB_ADMIN_*` dans `.env`, puis `php artisan migrate`.
-3. Code Dolibarr partagé (non versionné) : copier le `htdocs` de l'instance modèle dans `dolibarr/htdocs`
-   (sans `conf/conf.php`), puis `php artisan dolisaas:code` (installe le `conf.php` qui choisit l'instance
+3. Code Dolibarr partagé : il est dans le dépôt (`dolibarr/htdocs`, Dolibarr 24 + modules custom).
+   Lancer `php artisan dolisaas:code` (installe le `conf.php` qui choisit l'instance
    selon le sous-domaine, et `custom/saas01/sso.php`). À relancer après chaque mise à jour de Dolibarr.
 4. Modèle : `php artisan dolisaas:template` copie la base de l'instance source en gardant seulement
    les réglages (modules, TakePOS, imprimantes, catégories, banque, entrepôt, modèles de documents)
