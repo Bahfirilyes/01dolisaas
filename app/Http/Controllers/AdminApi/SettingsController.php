@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AdminApi;
 use App\Http\Controllers\Controller;
 use App\Models\Instance;
 use App\Services\InstanceManager;
+use App\Support\Gamme;
 use App\Support\Settings;
 use App\Support\WhatsApp;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
- * API d'administration : réglages (identité, essai, formules, e-mails, rappels).
+ * API d'administration : réglages de la gamme active (identité, essai, formules, e-mails, rappels).
  * PUT accepte une mise à jour partielle : seules les clés envoyées sont modifiées.
  */
 class SettingsController extends Controller
@@ -49,7 +50,7 @@ class SettingsController extends Controller
                 'from_address' => config('mail.from.address'),
                 'from_name' => config('mail.from.name'),
             ],
-            'last_run' => Cache::get(self::PREFIX.'.reminders.last_run'),
+            'last_run' => Cache::get(self::PREFIX.'.reminders.last_run.'.Gamme::current()),
         ];
     }
 
@@ -140,7 +141,7 @@ class SettingsController extends Controller
 
         // formules, délai de grâce ou contact modifiés : on met à jour l'abonnement lu par chaque instance
         if (array_intersect(array_keys($values), ['plans', 'grace_days', 'vendor_name', 'vendor_whatsapp'])) {
-            Instance::query()->whereNotNull('provisioned_at')->each(fn (Instance $i) => $manager->writeStatus($i));
+            Instance::ofGamme()->whereNotNull('provisioned_at')->each(fn (Instance $i) => $manager->writeStatus($i));
         }
 
         return ['message' => 'Réglages enregistrés.', 'settings' => $this->show()];
@@ -150,10 +151,11 @@ class SettingsController extends Controller
     {
         $to = $request->validate(['to' => ['required', 'email']])['to'];
         $name = config(self::PREFIX.'.vendor_name');
+        $product = Gamme::name();
 
         try {
-            Mail::raw("Ceci est un e-mail de test envoyé par le service Dolibarr de {$name}.\n\nSi vous le recevez, les rappels d'échéance fonctionneront.", function ($m) use ($to, $name) {
-                $m->to($to)->subject("Dolibarr {$name} : e-mail de test");
+            Mail::raw("Ceci est un e-mail de test envoyé par le service {$product} de {$name}.\n\nSi vous le recevez, les rappels d'échéance fonctionneront.", function ($m) use ($to, $name) {
+                $m->to($to)->subject("{$product} {$name} : e-mail de test");
             });
         } catch (Throwable $e) {
             return response()->json(['message' => "Échec de l'envoi : ".$e->getMessage()], 422);
@@ -166,8 +168,10 @@ class SettingsController extends Controller
 
     public function runReminders()
     {
-        Artisan::call(self::COMMAND, ['--via' => 'admin']);
-        $run = Cache::get(self::PREFIX.'.reminders.last_run');
+        $gamme = Gamme::current();
+        Artisan::call(self::COMMAND, ['--via' => 'admin', '--gamme' => $gamme]);
+        Gamme::use($gamme);
+        $run = Cache::get(self::PREFIX.'.reminders.last_run.'.$gamme);
 
         return [
             'message' => ($run['sent'] ?? 0) ? "{$run['sent']} rappel(s) envoyé(s)." : 'Aucun rappel à envoyer aujourd\'hui (déjà envoyés ou aucune échéance concernée).',

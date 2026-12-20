@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
- * Réglages de la plateforme stockés en base (table settings), modifiables dans l'admin.
- * Ils sont appliqués par-dessus config() au démarrage : le code lit toujours config('dolisaas.*') / config('mail.*').
+ * Réglages stockés en base (table settings), modifiables dans l'admin, propres à chaque gamme
+ * (clé « <gamme>:<réglage> »). Ils sont appliqués par-dessus config() quand la gamme est activée
+ * (Gamme::use) : le code lit toujours config('dolisaas.*') / config('mail.*').
  */
 class Settings
 {
@@ -35,23 +36,39 @@ class Settings
         }
     }
 
-    public static function get(string $key, mixed $default = null): mixed
+    /** Réglages d'une gamme (par défaut : la gamme active), sans le préfixe. */
+    public static function forGamme(?string $gamme = null): array
     {
-        return self::all()[$key] ?? $default;
+        $prefix = ($gamme ?? Gamme::current()).':';
+        $out = [];
+        foreach (self::all() as $k => $v) {
+            if (str_starts_with($k, $prefix)) {
+                $out[substr($k, strlen($prefix))] = $v;
+            }
+        }
+
+        return $out;
     }
 
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        return self::forGamme()[$key] ?? $default;
+    }
+
+    /** Enregistre des réglages de la gamme active, puis les réapplique. */
     public static function put(array $values): void
     {
         $now = now();
+        $gamme = Gamme::current();
         foreach ($values as $key => $value) {
-            DB::table('settings')->updateOrInsert(['key' => $key], [
+            DB::table('settings')->updateOrInsert(['key' => $gamme.':'.$key], [
                 'value' => in_array($key, self::SECRET, true) && $value !== null ? Crypt::encryptString($value) : json_encode($value),
                 'updated_at' => $now,
                 'created_at' => $now,
             ]);
         }
         Cache::forget(self::CACHE);
-        self::apply();
+        Gamme::use($gamme);
     }
 
     private static function decode(string $key, ?string $value): mixed
@@ -59,7 +76,8 @@ class Settings
         if ($value === null) {
             return null;
         }
-        if (in_array($key, self::SECRET, true)) {
+        $name = str_contains($key, ':') ? substr($key, strpos($key, ':') + 1) : $key;
+        if (in_array($name, self::SECRET, true)) {
             try {
                 return Crypt::decryptString($value);
             } catch (Throwable) {
@@ -70,10 +88,10 @@ class Settings
         return json_decode($value, true);
     }
 
-    /** Applique les réglages enregistrés sur la configuration en cours. */
-    public static function apply(): void
+    /** Applique les réglages enregistrés d'une gamme sur la configuration en cours (appelé par Gamme::use). */
+    public static function apply(string $gamme): void
     {
-        $s = self::all();
+        $s = self::forGamme($gamme);
         if (! $s) {
             return;
         }

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Instance;
 use App\Services\InstanceManager;
+use App\Support\Gamme;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -19,7 +20,8 @@ class DropDatabase extends Command
         $prefix = config('dolisaas.db.prefix');
         // garde-fous : seulement une base d'instance, jamais le modèle ni une base encore utilisée
         if (! preg_match('/^'.preg_quote($prefix, '/').'[a-z0-9_]+$/', $db)
-            || $db === config('dolisaas.template_db')
+            || in_array($db, Gamme::templateDbs(), true)
+            || str_starts_with($db, $prefix.'template')
             || Instance::where('db_name', $db)->exists()) {
             $this->error("Base refusée : {$db}");
 

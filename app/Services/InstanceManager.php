@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Instance;
+use App\Support\Gamme;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PDO;
@@ -12,6 +13,7 @@ use Symfony\Component\Process\Process;
 /**
  * Crée, met à jour et supprime les instances Dolibarr des clients.
  * Une instance = une base MySQL + un utilisateur MySQL dédié + un dossier (conf.php, status.json, documents/).
+ * Les méthodes travaillent dans la gamme active (Gamme::use) : modèle, formules et réglages de cette gamme.
  */
 class InstanceManager
 {
@@ -28,13 +30,16 @@ class InstanceManager
         $slug = $data['slug'] ?? null ?: Instance::uniqueSlug($data['name']);
         $prefix = config('dolisaas.db.prefix');
         // base prête à l'emploi (réserve) si disponible, sinon base nommée d'après le sous-domaine
+        // (« c_ » : ne peut jamais coïncider avec une base modèle ou de réserve)
         $spare = $this->claimSpare();
-        $db = $spare ?? $prefix.str_replace('-', '_', $slug);
-        $dbUser = substr($prefix.str_replace('-', '', $slug), 0, 32);
+        $db = $spare ?? substr($prefix.'c_'.str_replace('-', '_', $slug), 0, 64);
+        // nom aléatoire : deux sous-domaines (« a-b », « ab ») ne peuvent pas partager un utilisateur MySQL
+        $dbUser = $prefix.'u'.Str::lower(Str::random(12));
         $dbPassword = Str::password(32, symbols: false);
         $adminPassword = self::newPassword();
 
         $instance = Instance::create([
+            'gamme' => Gamme::current(),
             'name' => $data['name'],
             'slug' => $slug,
             'owner_name' => $data['owner_name'],
@@ -50,13 +55,18 @@ class InstanceManager
             'is_active' => true,
         ]);
 
+        // ce que cette création a fait : seul cela est défait en cas d'échec
+        $ownsDb = (bool) $spare;
+        $ownsUser = false;
         try {
             // 1. base et utilisateur MySQL dédiés
             $pdo = $this->admin();
             if (! $spare) {
                 $pdo->exec('CREATE DATABASE `'.$db.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+                $ownsDb = true;
             }
             $pdo->exec("CREATE USER '".$dbUser."'@'localhost' IDENTIFIED BY ".$pdo->quote($dbPassword));
+            $ownsUser = true;
             // « _ » est un joker dans GRANT : on l'échappe pour ne donner accès qu'à cette base
             $pdo->exec('GRANT ALL PRIVILEGES ON `'.str_replace('_', '\\_', $db)."`.* TO '".$dbUser."'@'localhost'");
 
@@ -76,8 +86,17 @@ class InstanceManager
 
             $instance->forceFill(['provisioned_at' => now()])->save();
         } catch (\Throwable $e) {
-            // création incomplète : on nettoie pour pouvoir réessayer
-            $this->destroy($instance);
+            // création incomplète : on défait seulement ce qui a été créé ici, pour pouvoir réessayer
+            if ($ownsUser) {
+                $this->admin()->exec("DROP USER IF EXISTS '".$dbUser."'@'localhost'");
+            }
+            if ($ownsDb) {
+                $this->dropDatabaseInBackground($db);
+            }
+            if (is_dir($instance->dir())) {
+                File::deleteDirectory($instance->dir());
+            }
+            $instance->delete();
             throw $e;
         }
 
@@ -95,7 +114,7 @@ class InstanceManager
      */
     private function spareDir(): string
     {
-        return storage_path('app/template/spares');
+        return config('dolisaas.spare_dir');
     }
 
     /** Prend une base de réserve prête (une seule création peut la prendre) ; null s'il n'y en a pas. */
@@ -149,7 +168,7 @@ class InstanceManager
     /** Lance la préparation de la réserve en tâche de fond, sans faire attendre l'admin. */
     public function refillSpareInBackground(): void
     {
-        $cmd = escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('artisan')).' dolisaas:spare';
+        $cmd = escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('artisan')).' dolisaas:spare '.escapeshellarg(Gamme::current());
         exec('nohup '.$cmd.' > /dev/null 2>&1 &');
     }
 
@@ -294,11 +313,11 @@ class InstanceManager
             throw new RuntimeException('Code Dolibarr partagé non installé : lancez « php artisan dolisaas:code ».');
         }
         if (! is_file(config('dolisaas.template_documents').'/install.lock')) {
-            throw new RuntimeException('Modèle non préparé : lancez « php artisan dolisaas:template ».');
+            throw new RuntimeException('Modèle non préparé : lancez « php artisan dolisaas:template --gamme='.Gamme::current().' ».');
         }
         $exists = $this->admin()->query("SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = '".config('dolisaas.template_db')."'")->fetchColumn();
         if (! $exists) {
-            throw new RuntimeException('Base modèle absente : lancez « php artisan dolisaas:template ».');
+            throw new RuntimeException('Base modèle absente : lancez « php artisan dolisaas:template --gamme='.Gamme::current().' ».');
         }
     }
 

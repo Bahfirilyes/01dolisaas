@@ -5,12 +5,14 @@ namespace App\Http\Controllers\AdminApi;
 use App\Http\Controllers\Controller;
 use App\Models\Instance;
 use App\Services\InstanceManager;
+use App\Support\Gamme;
 use App\Support\WhatsApp;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * API d'administration (contrat commun aux produits 01Solutions) : instances Dolibarr des clients.
+ * API d'administration (contrat commun aux produits 01Solutions) : instances Dolibarr des clients
+ * d'une gamme (01Resto…), activée par l'adresse /api/admin/<gamme>/... (middleware UseGamme).
  * Appelée uniquement par l'admin central, avec le jeton ADMIN_API_TOKEN.
  */
 class AccountController extends Controller
@@ -23,8 +25,8 @@ class AccountController extends Controller
     public function meta()
     {
         return [
-            'product' => ['key' => 'dolibarr', 'name' => 'Dolibarr', 'account' => 'client', 'accounts' => 'clients'],
-            'delete_warning' => 'L\'instance Dolibarr du client sera effacée : base de données (factures, produits, clients, caisse), utilisateurs et documents. Son adresse ne fonctionnera plus.',
+            'product' => ['key' => Gamme::current(), 'name' => Gamme::name(), 'desc' => config('dolisaas.gamme_desc'), 'account' => 'client', 'accounts' => 'clients'],
+            'delete_warning' => 'L\'instance '.Gamme::name().' du client sera effacée : base de données (factures, produits, clients, caisse), utilisateurs et documents. Son adresse ne fonctionnera plus.',
             'plans' => collect(config('dolisaas.plans'))->map(fn ($p) => ['name' => $p['name'], 'tagline' => $p['tagline'] ?? ''])->all(),
             'trial_days' => (int) config('dolisaas.trial_days'),
             'trial_plan' => config('dolisaas.trial_plan'),
@@ -60,9 +62,9 @@ class AccountController extends Controller
             'suspended' => fn ($q) => $q->where('is_active', false),
             'unlimited' => fn ($q) => $q->whereNull('expires_at'),
         ];
-        $counts = collect($scopes)->map(fn ($scope) => $scope(Instance::query())->count());
+        $counts = collect($scopes)->map(fn ($scope) => $scope(Instance::ofGamme())->count());
 
-        $page = Instance::query()
+        $page = Instance::ofGamme()
             ->tap($scopes[$filter])
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('name', 'like', '%'.$request->q.'%')

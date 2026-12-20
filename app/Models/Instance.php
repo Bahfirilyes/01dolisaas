@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Support\Gamme;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** Une instance Dolibarr d'un client (sa base, ses documents, son sous-domaine). */
+/** Une instance Dolibarr d'un client (sa gamme, sa base, ses documents, son sous-domaine). */
 class Instance extends Model
 {
     protected $fillable = [
-        'name', 'slug', 'owner_name', 'email', 'whatsapp', 'wilaya', 'admin_login',
+        'gamme', 'name', 'slug', 'owner_name', 'email', 'whatsapp', 'wilaya', 'admin_login',
         'db_name', 'db_user', 'db_password', 'plan', 'expires_at', 'is_active', 'last_reminder', 'provisioned_at',
     ];
 
@@ -29,6 +31,23 @@ class Instance extends Model
     public function getRouteKeyName(): string
     {
         return 'id';
+    }
+
+    /** API d'administration : une gamme ne voit que ses propres instances. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->where('id', $value)->where('gamme', Gamme::current())->first();
+    }
+
+    /** Instances de la gamme active (ou de celle indiquée). */
+    public function scopeOfGamme(Builder $query, ?string $gamme = null): void
+    {
+        $query->where('gamme', $gamme ?? Gamme::current());
+    }
+
+    public function gammeName(): string
+    {
+        return config('dolisaas.gammes.'.$this->gamme.'.name', 'Dolibarr');
     }
 
     /* ---------- Adresse ---------- */

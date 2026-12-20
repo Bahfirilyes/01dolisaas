@@ -10,10 +10,33 @@ return [
     'code_dir' => env('DOLISAAS_CODE_DIR', base_path('dolibarr/htdocs')),
     // Un dossier par instance : conf.php, status.json, documents/
     'instances_dir' => env('DOLISAAS_INSTANCES_DIR', storage_path('app/instances')),
-    // Instance dont on copie les réglages pour créer le modèle (php artisan dolisaas:template)
-    'source_dir' => env('DOLISAAS_SOURCE_DIR', '/var/www/html/MisterGosto'),
-    'template_db' => env('DOLISAAS_TEMPLATE_DB', 'dolisaas_template'),
-    'template_documents' => storage_path('app/template/documents'),
+
+    /*
+     * Gammes : une offre Dolibarr par métier (restaurant, supérette, cabinet dentaire…).
+     * Même code Dolibarr partagé ; chaque gamme a son modèle (base + documents), ses formules et ses réglages,
+     * et apparaît comme un produit séparé dans l'admin central (API : /api/admin/<gamme>/...).
+     *  - template_db  : base modèle copiée pour chaque nouveau client
+     *  - template_dir : documents/ (modèles de documents) et spares/ (bases de réserve) du modèle
+     *  - source_dir   : instance dont on copie les réglages (php artisan dolisaas:template --gamme=...)
+     *  - plans        : formules propres à la gamme (sinon les formules par défaut ci-dessous)
+     * Nouvelle gamme : l'ajouter ici, lancer dolisaas:template --gamme=<clé>, puis l'ajouter dans l'admin central.
+     */
+    'gammes' => [
+        'resto' => [
+            'name' => '01Resto',
+            'desc' => 'Restaurant : caisse, cuisine et facturation en ligne',
+            'template_db' => env('DOLISAAS_TEMPLATE_DB', 'dolisaas_template'),
+            'template_dir' => storage_path('app/template'),
+            'source_dir' => env('DOLISAAS_SOURCE_DIR', '/var/www/html/MisterGosto'),
+        ],
+        // 'superette' => [
+        //     'name' => '01Superette',
+        //     'desc' => 'Supérette : caisse, stock et facturation',
+        //     'template_db' => 'dolisaas_template_superette',
+        //     'template_dir' => storage_path('app/template-superette'),
+        //     'source_dir' => env('DOLISAAS_SUPERETTE_SOURCE_DIR'),
+        // ],
+    ],
 
     // Compte MySQL qui crée et supprime les bases et utilisateurs des instances
     'db' => [

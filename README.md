@@ -5,6 +5,19 @@ Gestionnaire des instances Dolibarr des clients 01Solutions. Chaque client a sa 
 sur un code Dolibarr partagé. Les instances sont créées et gérées depuis l'admin central
 (admin01, produit `dolibarr`) via l'API `/api/admin/*`.
 
+## Gammes
+
+Une gamme = une offre Dolibarr par métier : **01Resto** (restaurants) aujourd'hui, puis supérettes,
+cabinets dentaires… Toutes partagent le même code Dolibarr et le même gestionnaire. Chaque gamme a :
+
+- son modèle (base `template_db` et dossier `template_dir`), construit depuis sa propre instance source ;
+- ses formules et ses réglages (essai, rappels, e-mails) ;
+- son API `/api/admin/<gamme>/...`, et donc son propre produit dans l'admin central.
+
+Ajouter une gamme : la déclarer dans `config/dolisaas.php` (`gammes`), lancer
+`php artisan dolisaas:template --gamme=<clé>`, puis ajouter le produit dans `config/products.php` de l'admin central
+(même URL et jeton, `'api' => 'api/admin/<clé>'`).
+
 ## Formules
 
 | Formule | Utilisateurs | Activer d'autres modules |
@@ -33,7 +46,7 @@ Après l'échéance, l'instance reste accessible `grace_days` jours (3 par défa
 3. Code Dolibarr partagé : il est dans le dépôt (`dolibarr/htdocs`, Dolibarr 24 + modules custom).
    Lancer `php artisan dolisaas:code` (installe le `conf.php` qui choisit l'instance
    selon le sous-domaine, et `custom/saas01/sso.php`). À relancer après chaque mise à jour de Dolibarr.
-4. Modèle : `php artisan dolisaas:template` copie la base de l'instance source en gardant seulement
+4. Modèle : `php artisan dolisaas:template --gamme=resto` copie la base de l'instance source en gardant seulement
    les réglages (modules, TakePOS, imprimantes, catégories, banque, entrepôt, modèles de documents)
    et prépare une base de réserve pour que la création d'un client soit instantanée.
 5. Servir : `php artisan serve --port=8002` (gestionnaire) et, dans `dolibarr/htdocs`,
@@ -43,8 +56,8 @@ Après l'échéance, l'instance reste accessible `grace_days` jours (3 par défa
 ## Commandes
 
 - `dolisaas:code` : installe la configuration partagée dans le code Dolibarr.
-- `dolisaas:template` : (re)construit le modèle et la réserve.
-- `dolisaas:spare` : prépare une base de réserve (lancée automatiquement après chaque création).
+- `dolisaas:template --gamme=<clé>` : (re)construit le modèle d'une gamme et sa réserve.
+- `dolisaas:spare [gamme]` : prépare une base de réserve par gamme (lancée automatiquement après chaque création).
 - `dolisaas:drop-db {base}` : efface la base d'une instance supprimée (lancée automatiquement).
 - `dolisaas:remind-expiring` : rappels d'échéance par e-mail (planifié chaque jour à 9 h).
 

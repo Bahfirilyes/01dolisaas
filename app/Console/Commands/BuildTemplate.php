@@ -3,17 +3,19 @@
 namespace App\Console\Commands;
 
 use App\Services\InstanceManager;
+use App\Support\Gamme;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 /**
- * Fabrique le modèle copié pour chaque nouveau client, à partir de l'instance source (MisterGosto) :
+ * Fabrique le modèle d'une gamme, copié pour chaque nouveau client, à partir de son instance source
+ * (01Resto : MisterGosto) :
  * on garde les réglages (modules, paramètres, TakePOS, imprimantes, modèles de documents),
  * on vide les données (factures, paiements, banque, journal inaltérable, tiers, produits, employés).
  */
-#[Signature('dolisaas:template {--source-db= : Base de l\'instance source (par défaut : lue dans sa configuration)}')]
+#[Signature('dolisaas:template {--gamme=resto : Gamme dont on construit le modèle} {--source-db= : Base de l\'instance source (par défaut : lue dans sa configuration)}')]
 #[Description('Crée la base modèle des instances à partir de l\'instance source')]
 class BuildTemplate extends Command
 {
@@ -42,7 +44,15 @@ class BuildTemplate extends Command
 
     public function handle(InstanceManager $manager): int
     {
-        $source = rtrim(config('dolisaas.source_dir'), '/');
+        if (! Gamme::exists($this->option('gamme'))) {
+            $this->error('Gamme inconnue : '.$this->option('gamme').' (gammes : '.implode(', ', Gamme::keys()).')');
+
+            return self::FAILURE;
+        }
+        Gamme::use($this->option('gamme'));
+        $this->info('Gamme '.Gamme::name());
+
+        $source = rtrim((string) config('dolisaas.source_dir'), '/');
         $sourceDb = $this->option('source-db') ?: $this->sourceDb($source);
         $template = config('dolisaas.template_db');
         if (! $sourceDb) {
