@@ -57,6 +57,7 @@ Après l'échéance, l'instance reste accessible `grace_days` jours (3 par défa
 
 - `dolisaas:code` : installe la configuration partagée dans le code Dolibarr.
 - `dolisaas:template --gamme=<clé>` : (re)construit le modèle d'une gamme et sa réserve.
+- `dolisaas:orphans [--drop]` : liste les bases d'instances qui ne servent plus (et les efface avec `--drop`).
 - `dolisaas:spare [gamme]` : prépare une base de réserve par gamme (lancée automatiquement après chaque création).
 - `dolisaas:drop-db {base}` : efface la base d'une instance supprimée (lancée automatiquement).
 - `dolisaas:remind-expiring` : rappels d'échéance par e-mail (planifié chaque jour à 9 h).

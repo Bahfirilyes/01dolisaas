@@ -8,6 +8,9 @@
 return [
     // Code Dolibarr partagé par toutes les instances (copie de l'instance modèle)
     'code_dir' => env('DOLISAAS_CODE_DIR', base_path('dolibarr/htdocs')),
+    // PHP en ligne de commande pour les tâches de fond (réserve, effacement des bases).
+    // Vide : détecté automatiquement. À fixer si le serveur web tourne en PHP-FPM, ex. /usr/bin/php
+    'php_binary' => env('DOLISAAS_PHP_BINARY'),
     // Un dossier par instance : conf.php, status.json, documents/
     'instances_dir' => env('DOLISAAS_INSTANCES_DIR', storage_path('app/instances')),
 

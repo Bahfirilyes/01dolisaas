@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PDO;
 use RuntimeException;
+use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -161,15 +162,37 @@ class InstanceManager
     /** Efface une base d'instance sans faire attendre (php artisan dolisaas:drop-db). */
     public function dropDatabaseInBackground(string $db): void
     {
-        $cmd = escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('artisan')).' dolisaas:drop-db '.escapeshellarg($db);
-        exec('nohup '.$cmd.' > /dev/null 2>&1 &');
+        $this->artisanInBackground('dolisaas:drop-db '.escapeshellarg($db));
     }
 
     /** Lance la préparation de la réserve en tâche de fond, sans faire attendre l'admin. */
     public function refillSpareInBackground(): void
     {
-        $cmd = escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('artisan')).' dolisaas:spare '.escapeshellarg(Gamme::current());
-        exec('nohup '.$cmd.' > /dev/null 2>&1 &');
+        $this->artisanInBackground('dolisaas:spare '.escapeshellarg(Gamme::current()));
+    }
+
+    /** Lance une commande artisan détachée ; sa sortie va dans storage/logs/background.log. */
+    private function artisanInBackground(string $command): void
+    {
+        $cmd = escapeshellarg(self::phpCli()).' '.escapeshellarg(base_path('artisan')).' '.$command;
+        exec('nohup '.$cmd.' >> '.escapeshellarg(storage_path('logs/background.log')).' 2>&1 &');
+    }
+
+    /**
+     * PHP en ligne de commande. Sous Apache / PHP-FPM, PHP_BINARY vaut php-fpm, qui ne sait pas lancer artisan :
+     * DOLISAAS_PHP_BINARY s'il est défini, sinon le php CLI trouvé dans le PATH.
+     */
+    public static function phpCli(): string
+    {
+        if ($bin = config('dolisaas.php_binary')) {
+            return $bin;
+        }
+        if (in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
+            return PHP_BINARY;
+        }
+        $found = (new PhpExecutableFinder)->find(false);
+
+        return $found && ! str_contains(basename($found), 'fpm') && ! str_contains(basename($found), 'cgi') ? $found : 'php';
     }
 
     /** Nom de l'entreprise, pays, devise, administrateur : propres à chaque client. */
